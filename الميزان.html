@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الميزان الهندسي - رسم توضيحي خطي</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c5f2d;
+            --secondary-color: #97bc62;
+            --accent-color: #f0f7da;
+            --dark-color: #1a3c1e;
+            --light-color: #f8f9fa;
+            --text-color: #333;
+            --drawing-color: #1a3c1e;
+            --drawing-bg: #f9fdf3;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* رأس الصفحة */
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--dark-color));
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: color 0.3s;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        
+        nav a:hover, nav a.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* القسم الرئيسي */
+        .hero {
+            padding: 60px 0;
+            background-color: var(--accent-color);
+            background-image: linear-gradient(rgba(255,255,255,0.8), rgba(255,255,255,0.8)), url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23f0f7da"/><path d="M0,50 L100,50 M50,0 L50,100" stroke="%2397bc62" stroke-width="1" opacity="0.3"/></svg>');
+        }
+        
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .hero-text h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--dark-color);
+        }
+        
+        .hero-text p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #555;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 14px 30px;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            border: 2px solid var(--primary-color);
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: white;
+            color: var(--primary-color);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        /* قسم الميزان التوضيحي */
+        .instrument-section {
+            padding: 80px 0;
+            background-color: var(--drawing-bg);
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--dark-color);
+            font-size: 2.2rem;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 100px;
+            height: 4px;
+            background-color: var(--secondary-color);
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .instrument-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        
+        .instrument-drawing {
+            background-color: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #ddd;
+        }
+        
+        .drawing-container {
+            width: 100%;
+            height: 100%;
+            background-color: var(--drawing-bg);
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #levelDrawing {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .drawing-part {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .drawing-part:hover {
+            opacity: 0.8;
+            filter: drop-shadow(0 0 3px rgba(44, 95, 45, 0.5));
+        }
+        
+        .drawing-part.active {
+            filter: drop-shadow(0 0 5px rgba(151, 188, 98, 0.8));
+        }
+        
+        .part-label {
+            position: absolute;
+            background-color: rgba(44, 95, 45, 0.9);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            pointer-events: none;
+            z-index: 5;
+            font-weight: bold;
+        }
+        
+        .part-info {
+            background-color: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            height: 600px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+        
+        .part-info h3 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        .part-info img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+        }
+        
+        .part-info p {
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            line-height: 1.7;
+        }
+        
+        .part-detail {
+            background-color: var(--accent-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-right: 4px solid var(--secondary-color);
+        }
+        
+        .part-detail h4 {
+            color: var(--dark-color);
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        /* قسم المعلومات التعليمية */
+        .education-section {
+            padding: 80px 0;
+            background-color: #f8f9fa;
+        }
+        
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+        
+        .tab-btn {
+            padding: 12px 25px;
+            background-color: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            color: #555;
+        }
+        
+        .tab-btn:hover {
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .tab-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .tab-content {
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: var(--shadow);
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .tab-content h3 {
+            color: var(--primary-color);
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+        
+        .tab-content p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .tab-content ul {
+            margin-right: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-content li {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .purposes-grid, .instruments-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .purpose-card, .instrument-card {
+            background-color: var(--accent-color);
+            padding: 25px;
+            border-radius: 10px;
+            border-right: 5px solid var(--secondary-color);
+        }
+        
+        .purpose-card h4, .instrument-card h4 {
+            color: var(--dark-color);
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        /* تذييل الصفحة */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 50px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h4 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--secondary-color);
+        }
+        
+        .footer-column ul {
+            list-style: none;
+        }
+        
+        .footer-column li {
+            margin-bottom: 12px;
+        }
+        
+        .footer-column a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-column a:hover {
+            color: var(--secondary-color);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* تصميم متجاوب */
+        @media (max-width: 992px) {
+            .hero-content, .instrument-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .instrument-drawing, .part-info {
+                height: 500px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero-text h2 {
+                font-size: 2rem;
+            }
+            
+            .buttons {
+                justify-content: center;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .instrument-drawing, .part-info {
+                height: 400px;
+            }
+        }
+        
+        /* أنماط الرسم الخطي */
+        .drawing-line {
+            stroke: var(--drawing-color);
+            stroke-width: 2;
+            fill: none;
+        }
+        
+        .drawing-fill {
+            fill: rgba(151, 188, 98, 0.1);
+            stroke: var(--drawing-color);
+            stroke-width: 1.5;
+        }
+        
+        .drawing-dashed {
+            stroke: var(--drawing-color);
+            stroke-width: 1;
+            stroke-dasharray: 5,5;
+            fill: none;
+        }
+        
+        .drawing-text {
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            fill: var(--drawing-color);
+            font-weight: bold;
+            pointer-events: none;
+        }
+        
+        .drawing-circle {
+            stroke: var(--drawing-color);
+            stroke-width: 2;
+            fill: white;
+        }
+        
+        .drawing-rect {
+            stroke: var(--drawing-color);
+            stroke-width: 2;
+            fill: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- رأس الصفحة -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-ruler-combined"></i>
+                    <h1>الميزان الهندسي - رسم توضيحي خطي</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active">الرئيسية</a></li>
+                        <li><a href="#instrument">الرسم التوضيحي</a></li>
+                        <li><a href="#education">التعليم</a></li>
+                        <li><a href="#applications">التطبيقات</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- القسم الرئيسي -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h2>الميزانية الطولية والميزانية الشبكية</h2>
+                    <p>وحدة تعليمية في الهندسة الزراعية. تعلم أساسيات العمل المساحي المتعلق بقياس الارتفاعات والانخفاضات على سطح الأرض. اكتشف كيفية استخدام أجهزة الميزان والقامة في المشاريع الهندسية والزراعية.</p>
+                    <div class="buttons">
+                        <a href="#education" class="btn">ابدأ التعلم</a>
+                        <a href="#instrument" class="btn btn-secondary">استكشاف الرسم</a>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhRHiFOUWGHlMZVKWuAiQzyMP2O8MaNRaofM-X15GA_FtROuUUGkaHinqgviihjVHbPA6qKzTpGNNuOAPUuBt7ST9FFOZB4Lc5hreavG6Z3cLHNybOV75kg4ez9nQDopWXq75iw5MqBmaM/s289/level.png=رسم+توضيحي+لجهاز+الميزان+الهندسي" alt="رسم توضيحي لجهاز الميزان الهندسي" style="width:100%; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.2);">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم الرسم التوضيحي -->
+    <section class="instrument-section" id="instrument">
+        <div class="container">
+            <h2 class="section-title">الرسم التوضيحي الخطي لجهاز الميزان</h2>
+            <div class="instrument-container">
+                <div class="instrument-drawing">
+                    <div class="drawing-container">
+                        <svg id="levelDrawing" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet">
+                            <!-- سيتم رسم الميزان هنا عبر JavaScript -->
+                        </svg>
+                    </div>
+                </div>
+                <div class="part-info" id="partInfo">
+                    <h3 id="partTitle">انقر على أي جزء من الرسم التوضيحي</h3>
+                    <div id="partImage"></div>
+                    <div id="partDescription">
+                        <p>قم بالنقر على أحد مكونات جهاز الميزان في الرسم التوضيحي على اليسار لعرض معلومات تفصيلية عنه.</p>
+                        <div class="part-detail">
+                            <h4>كيفية الاستخدام:</h4>
+                            <p>1. انقر على أي جزء من الرسم التوضيحي<br>2. اقرأ المعلومات التفصيلية<br>3. استخدم علامات التبويب للتعلم أكثر</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- قسم المعلومات التعليمية -->
+    <section class="education-section" id="education">
+        <div class="container">
+            <h2 class="section-title">مكونات جهاز الميزان الهندسي بالتفصيل</h2>
+            
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="components">مكونات الميزان</button>
+                <button class="tab-btn" data-tab="purposes">أغراض الميزانية</button>
+                <button class="tab-btn" data-tab="instruments">الأجهزة المستخدمة</button>
+                <button class="tab-btn" data-tab="steps">خطوات الضبط</button>
+            </div>
+            
+            <div class="tab-content active" id="components-tab">
+                <h3>مكونات جهاز الميزان الرئيسية</h3>
+                <p>يتكون جهاز الميزان الهندسي من عدة أجزاء رئيسية لكل منها وظيفة محددة:</p>
+                
+                <div class="purposes-grid">
+                    <div class="purpose-card">
+                        <h4>التلسكوب (المنظار)</h4>
+                        <p>يحتوي على عدسة عينية وعدسة شيئية لتكبير الصورة ورؤية القامة بوضوح. يمكن من خلاله توجيه خط النظر الأفقي لقراءة القامة المترية بدقة.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>ميزان التسوية</h4>
+                        <p>ميزان فقاعي دائري أو طولي لضبط أفقية الجهاز. يجب أن تكون الفقاعة في المنتصف عند كل قياس لضمان دقة الجهاز.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>مسامير التسوية</h4>
+                        <p>ثلاثة مسامير لضبط استواء الجهاز أفقيًا. يتم استخدامها لتحريك الفقاعة إلى المنتصف في الميزان الدائري والطولي.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>شعيرات القياس</h4>
+                        <p>شعيرة أفقية رئيسية وشعيرتين مساعدتين للقياس التفصيلي. تستخدم لتحديد نقطة القراءة على القامة المترية بدقة.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>القاعدة الأفقية</h4>
+                        <p>القاعدة التي يرتكز عليها جهاز الميزان. تحتوي على فتحات لتثبيت الجهاز على الحامل ثلاثي الأرجل.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>مقبض الحركة السريعة</h4>
+                        <p>يستخدم لتحريك التلسكوب بسرعة في الاتجاه الأفقي لتوجيهه نحو الهدف قبل الضبط الدقيق.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="purposes-tab">
+                <h3>أغراض الميزانية في الهندسة</h3>
+                <p>تستخدم الميزانية في العديد من التطبيقات الهندسية والزراعية، ومن أهم أغراضها:</p>
+                
+                <div class="purposes-grid">
+                    <div class="purpose-card">
+                        <h4>تحديد المنسوب</h4>
+                        <p>تحديد منسوب أي نقطة على سطح الأرض بالنسبة لمرجع ثابت (مثل مستوى سطح البحر).</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>حساب الفروق</h4>
+                        <p>حساب الفرق في المناسيب بين نقطتين أو أكثر على سطح الأرض.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>تهيئة المحاور</h4>
+                        <p>تهيئة المحاور الطولية للمشاريع الهندسية كالقنوات المائية والطرق والسكك الحديدية.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>تصميم الشبكات</h4>
+                        <p>تصميم شبكات الصرف الصحي والمجاري المائية تحت الأرض.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>حساب الكميات</h4>
+                        <p>حساب كميات الحفر والردم اللازمة لتسوية الأرضان للمشاريع الإنشائية.</p>
+                    </div>
+                    <div class="purpose-card">
+                        <h4>تخطيط المشاريع</h4>
+                        <p>تخطيط وتصميم المشاريع الهندسية بعد عمليات التسوية والقياسات الدقيقة.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="instruments-tab">
+                <h3>الأجهزة والمعدات المستخدمة في الميزانية</h3>
+                <p>تعتمد عمليات الميزانية على عدة أجهزة ومعدات أساسية:</p>
+                
+                <div class="instruments-grid">
+                    <div class="instrument-card">
+                        <h4>جهاز الميزان</h4>
+                        <p>جهاز بصري يستخدم للحصول على خط نظر أفقي موازٍ لمستوى المقارنة. يتكون من تلسكوب وميزان تسوية ومسامير ضبط.</p>
+                    </div>
+                    <div class="instrument-card">
+                        <h4>القامة المترية</h4>
+                        <p>مسطرة طويلة مدرجة تُستخدم لقياس الارتفاعات والانخفاضات. توجد منها أنواع مختلفة مثل القامة الخشبية والمعدنية.</p>
+                    </div>
+                    <div class="instrument-card">
+                        <h4>الحامل ثلاثي الأرجل</h4>
+                        <p>حامل لتثبيت جهاز الميزان، مصنوع عادة من الألمنيوم أو الخشب. يجب أن يكون ثابتاً على الأرض لضمان دقة القياسات.</p>
+                    </div>
+                    <div class="instrument-card">
+                        <h4>الروبيرات</h4>
+                        <p>علامات مساحية ثابتة معلومة المنسوب، تُستخدم كنقاط مرجعية لبدء وانتهاء عمليات التسوية.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="steps-tab">
+                <h3>خطوات الضبط المؤقت لجهاز الميزان</h3>
+                <p>لضمان دقة القياسات، يجب ضبط جهاز الميزان بشكل صحيح قبل البدء بالعمل:</p>
+                
+                <ol style="margin-right: 20px; margin-top: 20px;">
+                    <li>فتح الحامل ثلاثي الأرجل وضبطه على أرض صلبة ومستوية قدر الإمكان.</li>
+                    <li>تثبيت جهاز الميزان على الحامل وتأمينه جيداً.</li>
+                    <li>تحريك أرجل الحامل بشكل تدريجي حتى تكون فقاعة الميزان الدائري في منتصف مجراها.</li>
+                    <li>توجيه تلسكوب الميزان ليصبح موازيًا لاثنين من مسامير التسوية.</li>
+                    <li>ضبط هذين المسمارين بالتساوي حتى تتحرك الفقاعة إلى المنتصف.</li>
+                    <li>تدوير الميزان 90 درجة وتكرار عملية الضبط باستخدام المسمار الثالث.</li>
+                    <li>التأكد من بقاء الفقاعة في المنتصف عند تدوير الجهاز في أي اتجاه.</li>
+                </ol>
+                
+                <div class="part-detail" style="margin-top: 30px;">
+                    <h4>ملاحظة هامة:</h4>
+                    <p>الضبط المؤقت يجب أن يتبعه ضبط دائم باستخدام مسامير التسوية الدقيقة للتأكد من أفقية الجهاز تماماً قبل بدء القياسات.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- تذييل الصفحة -->
+    <footer id="applications">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h4>عن الموقع</h4>
+                    <p>موقع تعليمي متخصص في شرح أساسيات الميزانية الهندسية والمساحية، مصمم لطلبة الهندسة والزراعة والعاملين في المجال المساحي.</p>
+                </div>
+                <div class="footer-column">
+                    <h4>روابط سريعة</h4>
+                    <ul>
+                        <li><a href="#instrument">الرسم التوضيحي</a></li>
+                        <li><a href="#education">التعليم</a></li>
+                        <li><a href="#applications">التطبيقات</a></li>
+                        <li><a href="#">التمارين العملية</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4>مصادر تعليمية</h4>
+                    <ul>
+                        <li><a href="#">كتب المساحة</a></li>
+                        <li><a href="#">فيديوهات تعليمية</a></li>
+                        <li><a href="#">برامج محاكاة</a></li>
+                        <li><a href="#">تمارين تفاعلية</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>© 2023 الميزان الهندسي - جميع الحقوق محفوظة | تصميم تعليمي تفاعلي مع رسم توضيحي خطي</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // بيانات أجزاء الميزان
+        const levelParts = [
+            {
+                id: 'telescope',
+                name: 'التلسكوب (المنظار)',
+                description: 'يحتوي على عدسة عينية وعدسة شيئية لتكبير الصورة ورؤية القامة بوضوح. يمكن من خلاله توجيه خط النظر الأفقي لقراءة القامة المترية بدقة.',
+                detailedInfo: 'التلسكوب هو الجزء الرئيسي في جهاز الميزان، يحتوي على نظام عدسات يسمح بتكبير الصورة من 20x إلى 30x. يستخدم لتوجيه خط النظر نحو القامة المترية وقراءة القياسات بدقة عالية.'
+            },
+            {
+                id: 'levelBubble',
+                name: 'ميزان التسوية',
+                description: 'ميزان فقاعي دائري أو طولي لضبط أفقية الجهاز. يجب أن تكون الفقاعة في المنتصف عند كل قياس لضمان دقة الجهاز.',
+                detailedInfo: 'هو ميزان فقاعي يحتوي على سائل وكحول مع فقاعة هواء. عندما تكون الفقاعة في منتصف الدائرة، يكون الجهاز في وضع أفقي تماماً. حساسيته تصل إلى 20 ثانية قوسية.'
+            },
+            {
+                id: 'levelingScrews',
+                name: 'مسامير التسوية',
+                description: 'ثلاثة مسامير لضبط استواء الجهاز أفقيًا. يتم استخدامها لتحريك الفقاعة إلى المنتصف في الميزان الدائري والطولي.',
+                detailedInfo: 'ثلاثة مسامير مثبتة على قاعدة الجهاز تستخدم لضبط أفقية الميزان. يجب ضبطها بالتساوي لتحريك الفقاعة إلى المنتصف. تدوير المسمار باتجاه عقارب الساعة يرفع ذلك الجانب من الجهاز.'
+            },
+            {
+                id: 'crosshair',
+                name: 'شعيرات القياس',
+                description: 'شعيرة أفقية رئيسية وشعيرتين مساعدتين للقياس التفصيلي. تستخدم لتحديد نقطة القراءة على القامة المترية بدقة.',
+                detailedInfo: 'شبكة من الشعيرات الدقيقة داخل التلسكوب، تتكون من شعيرة أفقية رئيسية للقراءة العامة، وشعيرتين عموديتين لقياس المسافات باستخدام طريقة الستاديا.'
+            },
+            {
+                id: 'base',
+                name: 'قاعدة الجهاز',
+                description: 'القاعدة الأفقية التي يرتكز عليها جهاز الميزان. تحتوي على فتحات لتثبيت الجهاز على الحامل ثلاثي الأرجل.',
+                detailedInfo: 'قاعدة معدنية أو بلاستيكية دائرية أو مستطيلة تحتوي على فتحات لتثبيت الجهاز على الحامل ثلاثي الأرجل. يجب أن تكون متينة لتحمل وزن الجهاز وتوفر استقراراً أثناء القياس.'
+            },
+            {
+                id: 'eyepiece',
+                name: 'العدسة العينية',
+                description: 'عدسة صغيرة يستخدمها المساح للنظر من خلالها لرؤية القامة المترية. يمكن ضبطها حسب قوة نظر المستخدم.',
+                detailedInfo: 'العدسة التي ينظر من خلالها المستخدم، يمكن ضبط بؤرتها حسب قوة نظر الشخص لرؤية الشعيرات والقائمة بوضوح تام دون إجهاد للعين.'
+            },
+            {
+                id: 'objectiveLens',
+                name: 'العدسة الشيئية',
+                description: 'عدسة كبيرة في مقدمة التلسكوب تجمع الضوء وتشكل الصورة. يجب الحفاظ على نظافتها لضمان رؤية واضحة.',
+                detailedInfo: 'العدسة الأمامية في التلسكوب التي تجمع الضوء وتشكل الصورة الأولية. يجب تنظيفها بانتظام وتجنب خدشها لضمان جودة الرؤية.'
+            },
+            {
+                id: 'focusingKnob',
+                name: 'مقبض الضبط',
+                description: 'مقبض لضبط وضوح الصورة ورؤية القامة المترية بشكل دقيق. يتم تدويره حتى تظهر الشعيرات والقائمة بوضوح.',
+                detailedInfo: 'مقبض جانبي يتحكم في حركة العدسات الداخلية لضبط وضوح الصورة. يجب تدويره ببطء حتى تظهر الشعيرات والقائمة المترية بوضوح تام.'
+            }
+        ];
+
+        // إنشاء الرسم التوضيحي الخطي
+        function createLevelDrawing() {
+            const svg = document.getElementById('levelDrawing');
+            const svgNS = "http://www.w3.org/2000/svg";
+            
+            // تنظيف SVG الحالي
+            while (svg.firstChild) {
+                svg.removeChild(svg.firstChild);
+            }
+            
+            // إنشاء أجزاء الرسم
+            createTelescope(svg, svgNS);
+            createBase(svg, svgNS);
+            createLevelBubble(svg, svgNS);
+            createLevelingScrews(svg, svgNS);
+            createCrosshair(svg, svgNS);
+            createEyepiece(svg, svgNS);
+            createObjectiveLens(svg, svgNS);
+            createFocusingKnob(svg, svgNS);
+            createLabels(svg, svgNS);
+        }
+
+        // رسم التلسكوب
+        function createTelescope(svg, svgNS) {
+            // جسم التلسكوب الرئيسي
+            const telescope = document.createElementNS(svgNS, "path");
+            telescope.setAttribute("d", "M250,150 L550,150 L540,200 L260,200 Z");
+            telescope.setAttribute("class", "drawing-fill drawing-part");
+            telescope.setAttribute("id", "telescope");
+            telescope.setAttribute("data-part", "telescope");
+            svg.appendChild(telescope);
+            
+            // تفاصيل التلسكوب
+            const telescopeDetail1 = document.createElementNS(svgNS, "line");
+            telescopeDetail1.setAttribute("x1", "270");
+            telescopeDetail1.setAttribute("y1", "160");
+            telescopeDetail1.setAttribute("x2", "530");
+            telescopeDetail1.setAttribute("y2", "160");
+            telescopeDetail1.setAttribute("class", "drawing-line");
+            svg.appendChild(telescopeDetail1);
+            
+            const telescopeDetail2 = document.createElementNS(svgNS, "line");
+            telescopeDetail2.setAttribute("x1", "280");
+            telescopeDetail2.setAttribute("y1", "170");
+            telescopeDetail2.setAttribute("x2", "520");
+            telescopeDetail2.setAttribute("y2", "170");
+            telescopeDetail2.setAttribute("class", "drawing-line");
+            svg.appendChild(telescopeDetail2);
+            
+            const telescopeDetail3 = document.createElementNS(svgNS, "line");
+            telescopeDetail3.setAttribute("x1", "290");
+            telescopeDetail3.setAttribute("y1", "180");
+            telescopeDetail3.setAttribute("x2", "510");
+            telescopeDetail3.setAttribute("y2", "180");
+            telescopeDetail3.setAttribute("class", "drawing-line");
+            svg.appendChild(telescopeDetail3);
+            
+            const telescopeDetail4 = document.createElementNS(svgNS, "line");
+            telescopeDetail4.setAttribute("x1", "300");
+            telescopeDetail4.setAttribute("y1", "190");
+            telescopeDetail4.setAttribute("x2", "500");
+            telescopeDetail4.setAttribute("y2", "190");
+            telescopeDetail4.setAttribute("class", "drawing-line");
+            svg.appendChild(telescopeDetail4);
+        }
+
+        // رسم القاعدة
+        function createBase(svg, svgNS) {
+            // القاعدة الرئيسية
+            const base = document.createElementNS(svgNS, "rect");
+            base.setAttribute("x", "300");
+            base.setAttribute("y", "400");
+            base.setAttribute("width", "200");
+            base.setAttribute("height", "40");
+            base.setAttribute("rx", "5");
+            base.setAttribute("class", "drawing-fill drawing-part");
+            base.setAttribute("id", "base");
+            base.setAttribute("data-part", "base");
+            svg.appendChild(base);
+            
+            // خطوط القاعدة
+            const baseLine1 = document.createElementNS(svgNS, "line");
+            baseLine1.setAttribute("x1", "310");
+            baseLine1.setAttribute("y1", "410");
+            baseLine1.setAttribute("x2", "490");
+            baseLine1.setAttribute("y2", "410");
+            baseLine1.setAttribute("class", "drawing-line");
+            svg.appendChild(baseLine1);
+            
+            const baseLine2 = document.createElementNS(svgNS, "line");
+            baseLine2.setAttribute("x1", "320");
+            baseLine2.setAttribute("y1", "420");
+            baseLine2.setAttribute("x2", "480");
+            baseLine2.setAttribute("y2", "420");
+            baseLine2.setAttribute("class", "drawing-line");
+            svg.appendChild(baseLine2);
+            
+            // دعامات التلسكوب
+            const support1 = document.createElementNS(svgNS, "rect");
+            support1.setAttribute("x", "340");
+            support1.setAttribute("y", "200");
+            support1.setAttribute("width", "20");
+            support1.setAttribute("height", "200");
+            support1.setAttribute("class", "drawing-fill");
+            svg.appendChild(support1);
+            
+            const support2 = document.createElementNS(svgNS, "rect");
+            support2.setAttribute("x", "440");
+            support2.setAttribute("y", "200");
+            support2.setAttribute("width", "20");
+            support2.setAttribute("height", "200");
+            support2.setAttribute("class", "drawing-fill");
+            svg.appendChild(support2);
+            
+            // خطوط الدعامات
+            const supportLine1 = document.createElementNS(svgNS, "line");
+            supportLine1.setAttribute("x1", "350");
+            supportLine1.setAttribute("y1", "210");
+            supportLine1.setAttribute("x2", "350");
+            supportLine1.setAttribute("y2", "390");
+            supportLine1.setAttribute("class", "drawing-line");
+            svg.appendChild(supportLine1);
+            
+            const supportLine2 = document.createElementNS(svgNS, "line");
+            supportLine2.setAttribute("x1", "450");
+            supportLine2.setAttribute("y1", "210");
+            supportLine2.setAttribute("x2", "450");
+            supportLine2.setAttribute("y2", "390");
+            supportLine2.setAttribute("class", "drawing-line");
+            svg.appendChild(supportLine2);
+        }
+
+        // رسم ميزان التسوية
+        function createLevelBubble(svg, svgNS) {
+            // دائرة الميزان
+            const bubbleCircle = document.createElementNS(svgNS, "circle");
+            bubbleCircle.setAttribute("cx", "600");
+            bubbleCircle.setAttribute("cy", "300");
+            bubbleCircle.setAttribute("r", "25");
+            bubbleCircle.setAttribute("class", "drawing-circle drawing-part");
+            bubbleCircle.setAttribute("id", "levelBubble");
+            bubbleCircle.setAttribute("data-part", "levelBubble");
+            svg.appendChild(bubbleCircle);
+            
+            // خطوط داخل الدائرة
+            const innerCircle = document.createElementNS(svgNS, "circle");
+            innerCircle.setAttribute("cx", "600");
+            innerCircle.setAttribute("cy", "300");
+            innerCircle.setAttribute("r", "15");
+            innerCircle.setAttribute("class", "drawing-line");
+            svg.appendChild(innerCircle);
+            
+            // الفقاعة (تمثيلية)
+            const bubble = document.createElementNS(svgNS, "circle");
+            bubble.setAttribute("cx", "600");
+            bubble.setAttribute("cy", "300");
+            bubble.setAttribute("r", "8");
+            bubble.setAttribute("fill", "rgba(44, 95, 45, 0.7)");
+            svg.appendChild(bubble);
+            
+            // خطوط التقسيم
+            const divLine1 = document.createElementNS(svgNS, "line");
+            divLine1.setAttribute("x1", "575");
+            divLine1.setAttribute("y1", "300");
+            divLine1.setAttribute("x2", "600");
+            divLine1.setAttribute("y2", "300");
+            divLine1.setAttribute("class", "drawing-dashed");
+            svg.appendChild(divLine1);
+            
+            const divLine2 = document.createElementNS(svgNS, "line");
+            divLine2.setAttribute("x1", "625");
+            divLine2.setAttribute("y1", "300");
+            divLine2.setAttribute("x2", "600");
+            divLine2.setAttribute("y2", "300");
+            divLine2.setAttribute("class", "drawing-dashed");
+            svg.appendChild(divLine2);
+        }
+
+        // رسم مسامير التسوية
+        function createLevelingScrews(svg, svgNS) {
+            // المسمار 1
+            const screw1 = document.createElementNS(svgNS, "path");
+            screw1.setAttribute("d", "M250,430 L280,430 L275,450 L255,450 Z");
+            screw1.setAttribute("class", "drawing-fill drawing-part");
+            screw1.setAttribute("id", "levelingScrews");
+            screw1.setAttribute("data-part", "levelingScrews");
+            svg.appendChild(screw1);
+            
+            // المسمار 2
+            const screw2 = document.createElementNS(svgNS, "path");
+            screw2.setAttribute("d", "M360,430 L390,430 L385,450 L365,450 Z");
+            screw2.setAttribute("class", "drawing-fill");
+            svg.appendChild(screw2);
+            
+            // المسمار 3
+            const screw3 = document.createElementNS(svgNS, "path");
+            screw3.setAttribute("d", "M470,430 L500,430 L495,450 L475,450 Z");
+            screw3.setAttribute("class", "drawing-fill");
+            svg.appendChild(screw3);
+            
+            // خطوط المسامير
+            const screwLine1 = document.createElementNS(svgNS, "line");
+            screwLine1.setAttribute("x1", "265");
+            screwLine1.setAttribute("y1", "435");
+            screwLine1.setAttribute("x2", "265");
+            screwLine1.setAttribute("y2", "445");
+            screwLine1.setAttribute("class", "drawing-line");
+            svg.appendChild(screwLine1);
+            
+            const screwLine2 = document.createElementNS(svgNS, "line");
+            screwLine2.setAttribute("x1", "375");
+            screwLine2.setAttribute("y1", "435");
+            screwLine2.setAttribute("x2", "375");
+            screwLine2.setAttribute("y2", "445");
+            screwLine2.setAttribute("class", "drawing-line");
+            svg.appendChild(screwLine2);
+            
+            const screwLine3 = document.createElementNS(svgNS, "line");
+            screwLine3.setAttribute("x1", "485");
+            screwLine3.setAttribute("y1", "435");
+            screwLine3.setAttribute("x2", "485");
+            screwLine3.setAttribute("y2", "445");
+            screwLine3.setAttribute("class", "drawing-line");
+            svg.appendChild(screwLine3);
+        }
+
+        // رسم شعيرات القياس
+        function createCrosshair(svg, svgNS) {
+            // دائرة الشعيرات
+            const crosshairCircle = document.createElementNS(svgNS, "circle");
+            crosshairCircle.setAttribute("cx", "400");
+            crosshairCircle.setAttribute("cy", "175");
+            crosshairCircle.setAttribute("r", "20");
+            crosshairCircle.setAttribute("class", "drawing-circle drawing-part");
+            crosshairCircle.setAttribute("id", "crosshair");
+            crosshairCircle.setAttribute("data-part", "crosshair");
+            svg.appendChild(crosshairCircle);
+            
+            // الشعيرة الأفقية
+            const horizontalHair = document.createElementNS(svgNS, "line");
+            horizontalHair.setAttribute("x1", "380");
+            horizontalHair.setAttribute("y1", "175");
+            horizontalHair.setAttribute("x2", "420");
+            horizontalHair.setAttribute("y2", "175");
+            horizontalHair.setAttribute("class", "drawing-line");
+            horizontalHair.setAttribute("stroke-width", "1.5");
+            svg.appendChild(horizontalHair);
+            
+            // الشعيرة العمودية
+            const verticalHair = document.createElementNS(svgNS, "line");
+            verticalHair.setAttribute("x1", "400");
+            verticalHair.setAttribute("y1", "155");
+            verticalHair.setAttribute("x2", "400");
+            verticalHair.setAttribute("y2", "195");
+            verticalHair.setAttribute("class", "drawing-line");
+            verticalHair.setAttribute("stroke-width", "1.5");
+            svg.appendChild(verticalHair);
+            
+            // الشعيرات المساعدة
+            const hair1 = document.createElementNS(svgNS, "line");
+            hair1.setAttribute("x1", "390");
+            hair1.setAttribute("y1", "165");
+            hair1.setAttribute("x2", "390");
+            hair1.setAttribute("y2", "185");
+            hair1.setAttribute("class", "drawing-line");
+            hair1.setAttribute("stroke-width", "1");
+            svg.appendChild(hair1);
+            
+            const hair2 = document.createElementNS(svgNS, "line");
+            hair2.setAttribute("x1", "410");
+            hair2.setAttribute("y1", "165");
+            hair2.setAttribute("x2", "410");
+            hair2.setAttribute("y2", "185");
+            hair2.setAttribute("class", "drawing-line");
+            hair2.setAttribute("stroke-width", "1");
+            svg.appendChild(hair2);
+        }
+
+        // رسم العدسة العينية
+        function createEyepiece(svg, svgNS) {
+            const eyepiece = document.createElementNS(svgNS, "circle");
+            eyepiece.setAttribute("cx", "250");
+            eyepiece.setAttribute("cy", "175");
+            eyepiece.setAttribute("r", "15");
+            eyepiece.setAttribute("class", "drawing-circle drawing-part");
+            eyepiece.setAttribute("id", "eyepiece");
+            eyepiece.setAttribute("data-part", "eyepiece");
+            svg.appendChild(eyepiece);
+            
+            // تفاصيل العدسة
+            const eyepieceDetail = document.createElementNS(svgNS, "circle");
+            eyepieceDetail.setAttribute("cx", "250");
+            eyepieceDetail.setAttribute("cy", "175");
+            eyepieceDetail.setAttribute("r", "8");
+            eyepieceDetail.setAttribute("class", "drawing-line");
+            svg.appendChild(eyepieceDetail);
+        }
+
+        // رسم العدسة الشيئية
+        function createObjectiveLens(svg, svgNS) {
+            const objective = document.createElementNS(svgNS, "circle");
+            objective.setAttribute("cx", "550");
+            objective.setAttribute("cy", "175");
+            objective.setAttribute("r", "20");
+            objective.setAttribute("class", "drawing-circle drawing-part");
+            objective.setAttribute("id", "objectiveLens");
+            objective.setAttribute("data-part", "objectiveLens");
+            svg.appendChild(objective);
+            
+            // تفاصيل العدسة
+            const objectiveDetail = document.createElementNS(svgNS, "circle");
+            objectiveDetail.setAttribute("cx", "550");
+            objectiveDetail.setAttribute("cy", "175");
+            objectiveDetail.setAttribute("r", "12");
+            objectiveDetail.setAttribute("class", "drawing-line");
+            svg.appendChild(objectiveDetail);
+        }
+
+        // رسم مقبض الضبط
+        function createFocusingKnob(svg, svgNS) {
+            const knob = document.createElementNS(svgNS, "circle");
+            knob.setAttribute("cx", "300");
+            knob.setAttribute("cy", "250");
+            knob.setAttribute("r", "12");
+            knob.setAttribute("class", "drawing-circle drawing-part");
+            knob.setAttribute("id", "focusingKnob");
+            knob.setAttribute("data-part", "focusingKnob");
+            svg.appendChild(knob);
+            
+            // تفاصيل المقبض
+            const knobDetail1 = document.createElementNS(svgNS, "line");
+            knobDetail1.setAttribute("x1", "300");
+            knobDetail1.setAttribute("y1", "238");
+            knobDetail1.setAttribute("x2", "300");
+            knobDetail1.setAttribute("y2", "262");
+            knobDetail1.setAttribute("class", "drawing-line");
+            svg.appendChild(knobDetail1);
+            
+            const knobDetail2 = document.createElementNS(svgNS, "line");
+            knobDetail2.setAttribute("x1", "288");
+            knobDetail2.setAttribute("y1", "250");
+            knobDetail2.setAttribute("x2", "312");
+            knobDetail2.setAttribute("y2", "250");
+            knobDetail2.setAttribute("class", "drawing-line");
+            svg.appendChild(knobDetail2);
+        }
+
+        // إنشاء التسميات
+        function createLabels(svg, svgNS) {
+            const labels = [
+                { text: "التلسكوب", x: 400, y: 130 },
+                { text: "القاعدة", x: 400, y: 460 },
+                { text: "ميزان التسوية", x: 600, y: 260 },
+                { text: "مسامير التسوية", x: 375, y: 470 },
+                { text: "شعيرات القياس", x: 400, y: 140 },
+                { text: "العدسة العينية", x: 250, y: 140 },
+                { text: "العدسة الشيئية", x: 550, y: 140 },
+                { text: "مقبض الضبط", x: 300, y: 230 }
+            ];
+            
+            labels.forEach(label => {
+                const text = document.createElementNS(svgNS, "text");
+                text.setAttribute("x", label.x);
+                text.setAttribute("y", label.y);
+                text.setAttribute("class", "drawing-text");
+                text.setAttribute("text-anchor", "middle");
+                text.textContent = label.text;
+                svg.appendChild(text);
+                
+                // خط موصل (اختياري)
+                const line = document.createElementNS(svgNS, "line");
+                line.setAttribute("x1", label.x);
+                line.setAttribute("y1", label.y + 5);
+                line.setAttribute("x2", label.x);
+                line.setAttribute("y2", label.y + 15);
+                line.setAttribute("class", "drawing-dashed");
+                line.setAttribute("stroke-width", "1");
+                svg.appendChild(line);
+            });
+        }
+
+        // عرض معلومات الجزء المحدد
+        function showPartInfo(partId) {
+            const part = levelParts.find(p => p.id === partId);
+            if (!part) return;
+            
+            // إزالة التحديد السابق
+            document.querySelectorAll('.drawing-part').forEach(p => p.classList.remove('active'));
+            
+            // تحديد الجزء الحالي
+            const partElement = document.getElementById(partId);
+            if (partElement) {
+                partElement.classList.add('active');
+            }
+            
+            // تحديث معلومات الجزء
+            document.getElementById('partTitle').textContent = part.name;
+            
+            const partImage = document.getElementById('partImage');
+            partImage.innerHTML = `<img src="https://via.placeholder.com/600x300/2c5f2d/ffffff?text=${encodeURIComponent(part.name)}" alt="${part.name}">`;
+            
+            const partDescription = document.getElementById('partDescription');
+            partDescription.innerHTML = `
+                <p><strong>الوصف:</strong> ${part.description}</p>
+                <div class="part-detail">
+                    <h4>معلومات تفصيلية:</h4>
+                    <p>${part.detailedInfo || part.description}</p>
+                </div>
+                <p style="margin-top: 15px; font-style: italic; color: #666;">انقر على جزء آخر من الرسم لاستكشاف المزيد من المعلومات.</p>
+            `;
+        }
+
+        // إدارة علامات التبويب التعليمية
+        function setupTabs() {
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // إزالة النشاط من جميع الأزرار والمحتويات
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // إضافة النشاط للعنصر المحدد
+                    btn.classList.add('active');
+                    const tabId = btn.getAttribute('data-tab');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+        }
+
+        // إضافة أحداث النقر لأجزاء الرسم
+        function setupDrawingInteractions() {
+            const drawingParts = document.querySelectorAll('.drawing-part');
+            
+            drawingParts.forEach(part => {
+                part.addEventListener('click', function() {
+                    const partId = this.getAttribute('data-part') || this.id;
+                    showPartInfo(partId);
+                });
+                
+                // إضافة تأثير عند التمرير
+                part.addEventListener('mouseenter', function() {
+                    this.style.cursor = 'pointer';
+                });
+            });
+        }
+
+        // تهيئة الموقع عند تحميل الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            createLevelDrawing();
+            setupTabs();
+            setupDrawingInteractions();
+            
+            // عرض معلومات الجزء الأول افتراضياً
+            showPartInfo('telescope');
+            
+            // إضافة تأثيرات التمرير السلس
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    if(targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if(targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
